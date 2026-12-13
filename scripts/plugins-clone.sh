@@ -150,6 +150,17 @@ done
 if [ "${#utility_paths[@]}" -gt 0 ]; then
   replace_feed_paths https://github.com/immortalwrt/luci master luci "${utility_paths[@]}"
 fi
+if package_enabled luci-theme-maofan luci-app-maofan maofan-data; then
+  clone_repository https://github.com/huladabang/luci-theme-maofan main package/wall-maofan-source
+  for pkg in luci-theme-maofan luci-app-maofan maofan-data; do
+    [ -f "package/wall-maofan-source/packages/$pkg/Makefile" ] ||
+      { echo "Error: MaoFan package missing: $pkg" >&2; exit 1; }
+  done
+  rm -rf package/maofan
+  mkdir -p package/maofan
+  mv package/wall-maofan-source/packages/{luci-theme-maofan,luci-app-maofan,maofan-data} package/maofan/
+  rm -rf package/wall-maofan-source
+fi
 if package_enabled luci-theme-argon luci-app-argon-config; then
   clone_repository https://github.com/jerrykuku/luci-theme-argon master feeds/luci/themes/luci-theme-argon
 fi
