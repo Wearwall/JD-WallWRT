@@ -13,13 +13,13 @@ REQUIRED_PACKAGES = {'dnsmasq-full', 'luci-theme-argon', 'luci-app-argon-config'
             'dockerd', 'docker', 'docker-compose', 'luci-app-dockerman', 'luci-lib-docker',
             'kmod-br-netfilter', 'kmod-veth', 'kmod-nft-queue', 'luci-app-store', 'tailscale', 'luci-app-tailscale-community', 'cloudflared', 'luci-app-cloudflared',
             'luci-app-re-homeproxy',
-            'nikki-rs', 'luci-app-nikki-rs', 'mihomo', 'luci-app-fchomo', 'luci-app-openclash', 'dae', 'daed', 'luci-app-daede', 'honk', 'luci-lib-daeuniverse', 'luci-app-honk', 'luci-app-adguardhome', 'luci-app-netwizard',
+            'nikki-rs', 'luci-app-nikki-rs', 'mihomo', 'luci-app-fchomo', 'luci-app-openclash', 'dae', 'daed', 'luci-app-daede', 'honk', 'luci-lib-daeuniverse', 'luci-app-honk', 'luci-app-adguardhome', 'luci-app-netwizard', 'luci-theme-maofan', 'luci-app-maofan', 'maofan-data',
             'luci-proto-wireguard', 'wireguard-tools', 'kmod-wireguard'}
 
 EXCLUDED_PACKAGES = {'luci-app-upnp', 'miniupnpd', 'miniupnpd-nftables',
                      'luci-app-vlmcsd', 'vlmcsd', 'luci-app-3cat',
                      'luci-app-watchcat', 'watchcat', 'luci-app-uhttpd',
-                     'luci-app-frps', 'frps'}
+                     'luci-app-frps', 'frps', 'luci-app-passwall2'}
 
 
 def git(directory, *args):
