@@ -289,9 +289,9 @@ fi
 if package_enabled luci-app-netwizard; then
   # The repository is named luci-app-wizard, but the buildable package is
   # its luci-app-netwizard/ subdirectory.
-  clone_repository https://github.com/rmreboot/luci-app-wizard main package/wall-netwizard-source
+  clone_repository https://github.com/sirpdboy/luci-app-netwizard main package/wall-netwizard-source
   [ -f package/wall-netwizard-source/luci-app-netwizard/Makefile ] || {
-    echo 'Error: netwizard Makefile missing in rmreboot/luci-app-wizard' >&2
+    echo 'Error: netwizard Makefile missing in sirpdboy/luci-app-netwizard' >&2
     exit 1
   }
   rm -rf package/luci-app-netwizard
