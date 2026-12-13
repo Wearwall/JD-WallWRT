@@ -156,6 +156,10 @@ if package_enabled luci-theme-maofan luci-app-maofan maofan-data; then
     [ -f "package/wall-maofan-source/packages/$pkg/Makefile" ] ||
       { echo "Error: MaoFan package missing: $pkg" >&2; exit 1; }
   done
+  rm -rf package/maofan
+  mkdir -p package/maofan
+  mv package/wall-maofan-source/packages/{luci-theme-maofan,luci-app-maofan,maofan-data} package/maofan/
+  rm -rf package/wall-maofan-source
 fi
 if package_enabled luci-theme-argon luci-app-argon-config; then
   clone_repository https://github.com/jerrykuku/luci-theme-argon master feeds/luci/themes/luci-theme-argon
