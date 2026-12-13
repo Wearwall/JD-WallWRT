@@ -105,6 +105,10 @@ CONFIG_PACKAGE_luci-app-netwizard=y
 # Preserve useful template defaults without pulling unrelated custom repositories.
 CONFIG_PACKAGE_luci-theme-argon=y
 CONFIG_PACKAGE_luci-app-argon-config=y
+# MaoFan is available as an alternate theme; Argon remains the default.
+CONFIG_PACKAGE_luci-theme-maofan=y
+CONFIG_PACKAGE_luci-app-maofan=y
+CONFIG_PACKAGE_maofan-data=y
 CONFIG_PACKAGE_athena-led=y
 CONFIG_PACKAGE_luci-app-athena-led=y
 CONFIG_PACKAGE_iw-full=y
