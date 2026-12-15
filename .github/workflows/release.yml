@@ -10,9 +10,8 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: 已成功编译的 Actions run ID（无需重新编译）
+        description: 编译成功的 run ID（允许仅发布失败）
         required: true
-        default: '37795451532'
         type: string
 
 permissions:
@@ -36,21 +35,36 @@ jobs:
         run: |
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > source-run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/jobs?per_page=100" > jobs.json
           python3 - <<'PY'
           import json, os
           run = json.load(open('source-run.json'))
           assert run['path'] == '.github/workflows/build.yml', 'Not a firmware build'
           assert run['head_branch'] == 'master', 'Only publish master builds'
-          if os.environ['SOURCE_RUN_ID'] != os.environ['GITHUB_RUN_ID']:
-              assert run['conclusion'] == 'success', 'Source build did not succeed'
+          assert run['head_repository']['id'] == run['repository']['id'], 'Foreign build'
+          data = json.load(open('jobs.json'))
+          assert data['total_count'] == len(data['jobs']), 'Incomplete job list'
+          builds = [j for j in data['jobs'] if j['name'].startswith('Athena / ')]
+          assert builds and all(j['conclusion'] == 'success' for j in builds), 'Incomplete firmware build'
+          if os.environ['SOURCE_RUN_ID'] != os.environ['GITHUB_RUN_ID'] and run['conclusion'] != 'success':
+              failed = [j for j in data['jobs'] if j['conclusion'] != 'success']
+              assert run['conclusion'] == 'failure' and len(failed) == 1
+              assert failed[0]['name'].endswith('/ publish') and failed[0]['conclusion'] == 'failure'
           PY
       - name: Download existing firmware
-        uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.run_id }}
-          pattern: Athena-*
-          path: downloaded
+        run: |
+          # Use the canonical repository name after renames and skip log archives.
+          repo=$(jq -er '.repository.full_name' source-run.json)
+          gh api "repos/$repo/actions/runs/$SOURCE_RUN_ID/artifacts?per_page=100" > artifacts.json
+          flavors=$(jq -er '.jobs[].name | select(startswith("Athena / ")) | split(" / ")[1]' jobs.json)
+          for flavor in $flavors; do
+            [[ "$flavor" == libwrt || "$flavor" == immortalwrt ]]
+            name=$(jq -er --arg pattern "^Athena-$flavor-[0-9]{8}-$SOURCE_RUN_ID$" '
+              [.artifacts[] | select(.expired == false) | .name | select(test($pattern))]
+              | if length == 1 then .[0] else error("Expected one live artifact matching " + $pattern) end
+            ' artifacts.json)
+            gh run download "$SOURCE_RUN_ID" --repo "$repo" --name "$name" --dir "downloaded/$name"
+          done
       - name: Verify checksums and add build date to filenames
         run: python3 scripts/prepare-release.py downloaded release "$SOURCE_RUN_ID"
       - name: Publish release
