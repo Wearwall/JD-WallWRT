@@ -24,14 +24,9 @@ build_one() {
   prepare_feeds
   cd "$SOURCE_DIR"
   bash "$PROJECT_ROOT/scripts/plugins-clone.sh"
+  python3 "$PROJECT_ROOT/scripts/update-feed-recipes.py" feeds/packages
   ./scripts/feeds update -i -a
   ./scripts/feeds install -a
-  # Rust 1.96's CI LLVM snapshot is no longer available (HTTP 404).
-  # Build its bundled LLVM instead of relying on an expiring CI artifact.
-  rust_makefile=feeds/packages/lang/rust/Makefile
-  grep -Fq -- '--set=llvm.download-ci-llvm=true' "$rust_makefile" ||
-    die 'Rust feed changed; review LLVM bootstrap configuration'
-  sed -i 's/--set=llvm.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' "$rust_makefile"
   # Feed controllers exist now; only the visible title changes.
   store_controller=feeds/istore/luci/luci-app-store/luasrc/controller/store.lua
   if [ -f "$store_controller" ]; then
