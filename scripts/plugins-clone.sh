@@ -54,10 +54,8 @@ add_link_feed() {
 }
 
 prepare_honk_feed() {
-  local repo_url=https://github.com/daeuniverse/openwrt-packages
-  local repo_rev=2feceaca37f9f54754a95a574a86220f508854ac
-  local src_url=https://github.com/daeuniverse/honk
-  local src_tag=v0.1.0-beta.7
+  local repo_url=https://github.com/kenzok8/openwrt-honk
+  local repo_rev=8fbcf0317dfcb56270281523196eb6b7f3d6897c
   if [ ! -d honk-feed/.git ] || [ "$(git -C honk-feed rev-parse HEAD 2>/dev/null || true)" != "$repo_rev" ]; then
     rm -rf honk-feed
     git init -q honk-feed
@@ -66,12 +64,8 @@ prepare_honk_feed() {
     git -C honk-feed checkout -q FETCH_HEAD
   fi
   printf '%s\t%s\t%s\n' "$repo_url" "$repo_rev" "$(git -C honk-feed rev-parse HEAD)" >> "$THIRD_PARTY_SOURCES_FILE"
-  if [ ! -d honk-feed/honk/src/.git ] || [ "$(git -C honk-feed/honk/src describe --tags --exact-match 2>/dev/null || true)" != "$src_tag" ]; then
-    rm -rf honk-feed/honk/src
-    git clone --depth 1 --branch "$src_tag" "$src_url" honk-feed/honk/src
-  fi
-  printf '%s\t%s\t%s\n' "$src_url" "$src_tag" "$(git -C honk-feed/honk/src rev-parse HEAD)" >> "$THIRD_PARTY_SOURCES_FILE"
-  python3 "$PROJECT_ROOT/scripts/patch-honk-toolchain.py" honk-feed/honk/build.sh
+  # Restore pristine menu sources before each build, including cached worktrees.
+  git -C honk-feed restore --source=HEAD -- luci-app-honk/root/usr/share/luci/menu.d luci-app-honk/htdocs/luci-static/resources/view/honk
   add_link_feed honk_local honk-feed
 }
 
@@ -302,7 +296,7 @@ fi
 if package_enabled honk luci-app-honk; then
   prepare_honk_feed
   ./scripts/feeds update honk_local
-  ./scripts/feeds install -p honk_local honk luci-lib-daeuniverse luci-app-honk
+  ./scripts/feeds install -p honk_local honk luci-app-honk
   mkdir -p "$PROJECT_ROOT/files/etc/honk"
   cp honk-feed/honk/files/config.dae "$PROJECT_ROOT/files/etc/honk/config.dae"
   cp "$PROJECT_ROOT/packages/honk/rule-config.example.dae" "$PROJECT_ROOT/files/etc/honk/rule-config.example.dae"

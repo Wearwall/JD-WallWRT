@@ -37,11 +37,9 @@ CONFIG_PACKAGE_vmlinux-btf=y
 CONFIG_KERNEL_XDP_SOCKETS=y
 CONFIG_DAE_USE_VMLINUX_BTF=y
 CONFIG_DAED_USE_VMLINUX_BTF=y
-# Select honk core, embedded Doona UI and LuCI management.
+# Select honk core, kenzok8 Doona UI and LuCI management.
 CONFIG_PACKAGE_honk=y
-CONFIG_PACKAGE_luci-lib-daeuniverse=y
 CONFIG_PACKAGE_luci-app-honk=y
-CONFIG_PACKAGE_luci-i18n-daeuniverse-zh-cn=y
 CONFIG_PACKAGE_kmod-sched-core=y
 CONFIG_PACKAGE_kmod-sched-bpf=y
 CONFIG_PACKAGE_kmod-nft-core=y

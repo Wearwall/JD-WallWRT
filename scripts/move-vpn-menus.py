@@ -61,6 +61,11 @@ for app, (old, new) in APPS.items():
         for path in source.glob("root/usr/share/luci/menu.d/*.json"):
             if move_json(path, old, new):
                 changed.append(path)
+        if app == "luci-app-honk":
+            for view in source.glob("htdocs/luci-static/resources/view/honk/*.js"):
+                code = view.read_text()
+                if old in code:
+                    view.write_text(code.replace(old, new))
         for path in source.glob("luasrc/controller/*.lua"):
             if move_lua(path, old, new):
                 changed.append(path)
