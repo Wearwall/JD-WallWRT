@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 
-REQUIRED_PACKAGES = {'dnsmasq-full', 'luci-theme-argon', 'luci-app-argon-config', 'athena-led', 'luci-app-athena-led',
+REQUIRED_PACKAGES = {'dnsmasq-full', 'athena-led', 'luci-app-athena-led',
             'dockerd', 'docker', 'docker-compose', 'luci-app-dockerman', 'luci-lib-docker',
             'kmod-br-netfilter', 'kmod-veth', 'kmod-nft-queue', 'luci-app-store', 'tailscale', 'luci-app-tailscale-community', 'cloudflared', 'luci-app-cloudflared',
             'luci-app-re-homeproxy',
@@ -19,7 +19,8 @@ REQUIRED_PACKAGES = {'dnsmasq-full', 'luci-theme-argon', 'luci-app-argon-config'
 EXCLUDED_PACKAGES = {'luci-app-upnp', 'miniupnpd', 'miniupnpd-nftables',
                      'luci-app-vlmcsd', 'vlmcsd', 'luci-app-3cat',
                      'luci-app-watchcat', 'watchcat', 'luci-app-uhttpd',
-                     'luci-app-frps', 'frps', 'luci-app-passwall2'}
+                     'luci-theme-argon', 'luci-app-argon-config', 'luci-app-frp', 'frp',
+                     'luci-app-frpc', 'frpc', 'luci-app-frps', 'frps', 'luci-app-passwall2'}
 
 
 def git(directory, *args):
@@ -286,6 +287,8 @@ def artifacts(source, output, flavor):
     if not manifests:
         raise ValueError("No firmware manifest was generated")
     installed = {line.split()[0] for path in manifests for line in path.read_text().splitlines() if line.strip()}
+    if installed & EXCLUDED_PACKAGES:
+        raise ValueError(f"Excluded packages installed: {sorted(installed & EXCLUDED_PACKAGES)}")
     required = REQUIRED_PACKAGES
     if not required <= installed:
         raise ValueError(f"Required runtime packages missing: {sorted(required - installed)}")

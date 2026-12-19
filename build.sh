@@ -53,7 +53,7 @@ build_one() {
   python3 "$PROJECT_ROOT/scripts/firmware-config.py" audit .config "$PACKAGES_FILE" "$FLAVOR" | tee config-audit.txt
   # Keep upstream network generation; overlay contains only UI/SSID defaults.
   # Remove files installed by earlier versions in this generated checkout.
-  rm -f files/etc/config/network files/etc/uci-defaults/00-athena-network-merge
+  rm -f files/etc/uci-defaults/98-athena-argon files/etc/config/network files/etc/uci-defaults/00-athena-network-merge
   mkdir -p files
   cp -a "$PROJECT_ROOT/files/." files/
   # Do not reuse yesterday's images if today's compilation fails or changes target.

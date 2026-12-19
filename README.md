@@ -37,7 +37,7 @@ SSID 变量位于 `files/etc/uci-defaults/99-athena-defaults` 顶部，按 band 
 | VPN | Nikki RS | CHKayanami/OpenWrt-nikki-rs | 原生 | 构建 |
 | VPN | FullCombo Shark | fcshark-org/openwrt-fchomo | 原生 | 构建 |
 | VPN | OpenClash | vernesong/OpenClash | 原生 | 构建 |
-| VPN | honk | daeuniverse/honk + 官方 OpenWrt packages feed | 服务 → honk | 构建（Linux 6.12+，与 dae 互斥运行） |
+| VPN | honk | daeuniverse/honk + 官方 OpenWrt packages feed | VPN → honk | 构建（Linux 6.12+，与 dae 互斥运行） |
 | VPN | Passwall | OpenWrt-Passwall/openwrt-passwall | 原生 | 备用，不构建 |
 | VPN | Passwall2 | OpenWrt-Passwall/openwrt-passwall2 | 原生 | 备用，不构建 |
 | VPN | Passwall 共同依赖 | OpenWrt-Passwall/openwrt-passwall-packages | 无独立菜单 | 备用，不构建 |
@@ -48,9 +48,10 @@ SSID 变量位于 `files/etc/uci-defaults/99-athena-defaults` 顶部，按 band 
 | VPN | WireGuard | 上游内核与 LuCI 软件包 | 网络 → 接口；VPN → WireGuard | 构建协议、工具和内核模块；初始不预置接口 |
 | 设置 | 网络设置向导（netwizard） | rmreboot/luci-app-wizard | LuCI | 构建；运行向导会改写网络配置 |
 
-- 下一版沿用 LuCI 已有的顶级「VPN」菜单：WireGuard 状态页，以及 Re:HomeProxy、FullCombo Shark!、OpenClash、Nikki RS、Honk、Daed 均移到该菜单下；各应用的设置子页保留。代理核心（hiddify-core / sing-box / clash-rs / mihomo）均为刷机后或构建期从 Release 下载，不覆盖系统 sing-box。
+- 默认主题为 MaoFan，服务和 VPN 的子菜单按翻译后的名称由短到长排列，同长度保留原顺序。
+- 固件沿用 LuCI 已有的顶级「VPN」菜单：WireGuard 状态页，以及 Re:HomeProxy、FullCombo Shark!、OpenClash、Nikki RS、Honk、Daed 均移到该菜单下；各应用的设置子页保留。代理核心（hiddify-core / sing-box / clash-rs / mihomo）均为刷机后或构建期从 Release 下载，不覆盖系统 sing-box。
 - 备用插件的配置选择关闭，因此新版本固件不打包 momo、Passwall、Passwall2 及 Passwall 共同依赖；相应源码和插件 feeds/仓库定义仍保留在本仓库，可日后重新启用。
-- 下一版两种固件均不选入 Vlmcsd、UPnP/PCP/NAT-PMP（miniupnpd）、3cat、Watchcat、frp 服务器及其 LuCI 页面。`luci-app-uhttpd` 设置页面也关闭；LuCI 赖以提供 Web 管理界面的 `uhttpd` 主服务继续保留。源码和 feed 定义不删除，frp 客户端仍保留。
+- 下一版两种固件均不选入 Vlmcsd、UPnP/PCP/NAT-PMP（miniupnpd）、3cat、Watchcat、FRP 客户端和服务器及其 LuCI 页面。`luci-app-uhttpd` 设置页面也关闭；LuCI 赖以提供 Web 管理界面的 `uhttpd` 主服务继续保留。源码和 feed 定义不删除，frp 客户端仍保留。
 - 「VPN → WireGuard」状态页只显示已建立的接口。首次配置请到「网络 → 接口 → 添加新接口」，协议选择 WireGuard VPN，再填写私钥、地址和对端；固件已选入 `luci-proto-wireguard`、`wireguard-tools` 与 `kmod-wireguard`。
 - 其余透明代理插件可同时勾选，但依赖兼容性未经编译验证；运行时只启用一个，防火墙规则可能互相覆盖。
 - 全局开启 `CONFIG_LUCI_LANG_zh_Hans=y`，由 gen-i18n.sh 在首次 defconfig 后扫描已选中的 `luci-app-*` 实际 po 目录与 luci.mk 的 LUCI_LC_ALIAS 生成映射，不硬编码清单；缺翻译仅告警。中文界面仍须实机核对。
@@ -101,6 +102,6 @@ https://github.com/fishand73/JDBoxFlashTool     ##刷机uBoot工具
 
 ## 实机反馈修复
 
-屏幕控制、Argon 默认主题及设置、此前无线/DHCP 排查记录见 [实机反馈修复记录](docs/runtime-fixes.md)。无线启动停滞与 DHCP 无租约仍需设备日志定位；新固件包含 `athena-wifi-diagnose` 诊断命令。
+屏幕控制、此前无线/DHCP 排查记录见 [实机反馈修复记录](docs/runtime-fixes.md)。无线启动停滞与 DHCP 无租约仍需设备日志定位；新固件包含 `athena-wifi-diagnose` 诊断命令。
 
 当前两条分支基于参考仓库改造，配置合并顺序、保留插件和验证结果见 [参考基线改造说明](docs/roc-baseline.md)。

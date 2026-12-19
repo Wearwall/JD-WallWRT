@@ -55,9 +55,9 @@ add_link_feed() {
 
 prepare_honk_feed() {
   local repo_url=https://github.com/daeuniverse/openwrt-packages
-  local repo_rev=f930ef7c90ea1f64c38d38c1a9587ae78e6e6e82
+  local repo_rev=2feceaca37f9f54754a95a574a86220f508854ac
   local src_url=https://github.com/daeuniverse/honk
-  local src_tag=v0.1.0-beta.4
+  local src_tag=v0.1.0-beta.7
   if [ ! -d honk-feed/.git ] || [ "$(git -C honk-feed rev-parse HEAD 2>/dev/null || true)" != "$repo_rev" ]; then
     rm -rf honk-feed
     git init -q honk-feed
@@ -132,15 +132,6 @@ replace_feed_paths() {
 if package_enabled luci-app-ddns; then
   replace_feed_paths https://github.com/laipeng668/luci master luci applications/luci-app-ddns
 fi
-if package_enabled luci-app-frpc luci-app-frps; then
-  replace_feed_paths https://github.com/laipeng668/packages frp-binary packages net/frp
-  frp_paths=()
-  for app in frpc frps; do
-    if package_enabled "luci-app-$app"; then frp_paths+=("applications/luci-app-$app"); fi
-  done
-  replace_feed_paths https://github.com/laipeng668/luci frp luci "${frp_paths[@]}"
-  for path in "${frp_paths[@]}"; do sed -i '/^LUCI_EXTRA_DEPENDS:=/d' "feeds/luci/$path/Makefile"; done
-fi
 # Keep the target feed's miniupnpd package. Replacing it with the moving
 # ImmortalWrt copy can introduce patches that do not match the pinned source.
 utility_paths=()
@@ -160,12 +151,9 @@ if package_enabled luci-theme-maofan luci-app-maofan maofan-data; then
   mkdir -p package/maofan
   mv package/wall-maofan-source/packages/{luci-theme-maofan,luci-app-maofan,maofan-data} package/maofan/
   rm -rf package/wall-maofan-source
-fi
-if package_enabled luci-theme-argon luci-app-argon-config; then
-  clone_repository https://github.com/jerrykuku/luci-theme-argon master feeds/luci/themes/luci-theme-argon
-fi
-if package_enabled luci-app-argon-config; then
-  clone_repository https://github.com/jerrykuku/luci-app-argon-config master feeds/luci/applications/luci-app-argon-config
+  menu_js=package/maofan/luci-theme-maofan/htdocs/luci-static/resources/menu-maofan.js
+  python3 "$PROJECT_ROOT/scripts/patch-maofan-menu.py" "$menu_js"
+  node --check "$menu_js"
 fi
 
 # Disabled plugins must not survive a repeated build's previous clones.
