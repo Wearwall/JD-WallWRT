@@ -12,19 +12,6 @@ on:
           - all
           - libwrt
           - immortalwrt
-  push:
-    branches: [master, codex/add-netwizard-both-flavors]
-    paths:
-      - 'build.sh'
-      - 'configs/**'
-      - 'scripts/**'
-      - 'packages/**'
-      - 'files/**'
-      - '.github/workflows/build.yml'
-      - '.github/workflows/release.yml'
-  schedule:
-    # Once per month, on the 3rd (03:17 UTC / 11:17 Asia-Shanghai).
-    - cron: '17 3 3 * *'
 
 permissions:
   contents: read
