@@ -104,6 +104,16 @@ def flavor_requirements(flavor):
     raise ValueError(f"Unknown flavor: {flavor}")
 
 
+def validate_flavor_config(values, flavor, stage):
+    mismatches = []
+    for key, expected in flavor_requirements(flavor).items():
+        actual = values.get(key, "n")
+        if actual != expected:
+            mismatches.append(f"{key}={actual} (expected {expected})")
+    if mismatches:
+        raise ValueError(f"{flavor} {stage}: invalid final .config: " + "; ".join(mismatches))
+
+
 def select_device(config, metadata):
     available = set(re.findall(r"^config (TARGET_qualcommax_ipq60xx_DEVICE_\S+)$",
                                metadata.read_text(), re.M))
@@ -156,9 +166,7 @@ def audit(config, packages, flavor):
                 "CONFIG_DOCKER_CGROUP_OPTIONS", "CONFIG_PACKAGE_kmod-br-netfilter"):
         if values.get(key) != "y":
             warnings.append(f"Docker prerequisite missing: {key}")
-    for key, value in flavor_requirements(flavor).items():
-        if values.get(key, "n") != value:
-            warnings.append(f"{flavor} requires {key}={value}")
+    validate_flavor_config(values, flavor, "preflight")
     if warnings:
         print("\n" + "!" * 72 + "\nWARNING: FINAL CONFIGURATION DIFFERS FROM REQUEST")
         print("\n".join(f"  - {warning}" for warning in warnings))
@@ -254,9 +262,7 @@ def artifacts(source, output, flavor):
     devices = selected_devices(values)
     if len(devices) != 1 or not is_athena(devices[0]) or values.get("CONFIG_TARGET_MULTI_PROFILE") == "y":
         raise ValueError("Refusing artifacts: final configuration is not Athena only")
-    for key, value in flavor_requirements(flavor).items():
-        if values.get(key, "n") != value:
-            raise ValueError(f"Refusing {flavor} artifacts: {key} must be {value}")
+    validate_flavor_config(values, flavor, "artifact verification")
     kernel_configs = list(source.glob("build_dir/target-*/linux-qualcommax_ipq60xx/linux-*/.config"))
     if len(kernel_configs) != 1:
         raise ValueError(f"Expected one built Athena kernel config, found: {kernel_configs}")
