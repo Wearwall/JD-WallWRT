@@ -259,6 +259,24 @@ fi
 if package_enabled nikki-rs luci-app-nikki-rs; then
   rm -rf feeds/packages/net/nikki-rs feeds/luci/applications/luci-app-nikki-rs
   clone_repository https://github.com/CHKayanami/OpenWrt-nikki-rs main package/OpenWrt-nikki-rs
+  # Different releases reuse the same remote filename. Isolate cached archives
+  # by version and target while preserving the upstream SHA256 and URL.
+  python3 - package/OpenWrt-nikki-rs/clash-rs/Makefile <<'PY'
+from pathlib import Path
+import sys
+
+recipe = Path(sys.argv[1])
+text = recipe.read_text()
+original = 'PKG_SOURCE:=clash-rs-minimal-$(CLASH_TARGET).tar.gz'
+versioned = '''PKG_SOURCE_URL_FILE:=clash-rs-minimal-$(CLASH_TARGET).tar.gz
+PKG_SOURCE:=clash-rs-minimal-$(PKG_VERSION)-$(CLASH_TARGET).tar.gz'''
+if original in text.splitlines():
+    if 'PKG_SOURCE_URL_FILE:=' in text or text.count(original) != 1:
+        raise SystemExit("Review upstream clash-rs download settings")
+    recipe.write_text(text.replace(original, versioned))
+elif '$(PKG_VERSION)' not in next((line for line in text.splitlines() if line.startswith('PKG_SOURCE:=')), ''):
+    raise SystemExit("Review upstream clash-rs archive naming")
+PY
 fi
 if package_enabled mihomo luci-app-fchomo; then
   rm -rf feeds/packages/net/mihomo feeds/luci/applications/luci-app-fchomo
