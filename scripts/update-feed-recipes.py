@@ -72,6 +72,19 @@ def update(feed):
             text = replace_one(text, r"^PKG_GIT_SHORT_COMMIT:=([0-9a-f]+)\b", COMMITS[name])
         changes[name] = text
 
+    # Go embeds these extensionless schemas from the vendored jsonschema loader.
+    cli = "utils/docker"
+    recipe = changes.get(cli, read(cli))
+    schemas = "vendor/github.com/santhosh-tekuri/jsonschema/v6/metaschemas"
+    if "PKG_VERSION:=29.10.2" in recipe.splitlines():
+        extra = r"^GO_PKG_INSTALL_EXTRA\s*:?=(.*)$"
+        if schemas not in recipe.replace("\\\n", " ").split():
+            match = re.search(extra, recipe, re.M)
+            if not match:
+                raise ValueError("Missing Docker GO_PKG_INSTALL_EXTRA")
+            recipe = replace_one(recipe, extra, " " + schemas + " " + match[1].lstrip())
+        changes[cli] = recipe
+
     geo = "net/v2ray-geodata"
     text = read(geo)
     for key in ("geoip", "geosite"):
