@@ -32,7 +32,7 @@ CONFIG_PACKAGE_luci-app-fchomo=y
 CONFIG_PACKAGE_dae=y
 CONFIG_PACKAGE_daed=y
 CONFIG_PACKAGE_luci-app-daede=y
-CONFIG_PACKAGE_vmlinux-btf-builtin=y
+CONFIG_PACKAGE_vmlinux-btf=y
 # Use the runner's installed clang/LLVM for BPF; upstream's default resolves to /invalid/clang.
 CONFIG_BPF_TOOLCHAIN_HOST=y
 CONFIG_BPF_TOOLCHAIN_HOST_PATH="/usr"
