@@ -92,7 +92,7 @@ def update(feed):
         assets = (
             "vendor/github.com/containerd/nri/pkg/version/info",
             "vendor/github.com/urfave/cli/v3/autocomplete",
-            "vendor/github.com/urfave/cli-docs/v3/markdown.md.gotmpl",
+            "vendor/github.com/urfave/cli-docs/v3/",
         )
         extra = r"^GO_PKG_INSTALL_EXTRA[ \t]*:?=(.*)$"
         match = re.search(extra, recipe, re.M)
