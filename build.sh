@@ -23,6 +23,25 @@ build_one() {
   python3 "$PROJECT_ROOT/scripts/firmware-config.py" check-source "$SOURCE_DIR" "$FLAVOR" | tee "$SOURCE_DIR/source-support.txt"
   prepare_feeds
   cd "$SOURCE_DIR"
+  # Both forks can abort before unlinking a stale dl/ entry. Only repair
+  # this known local-cache branch; keep downloaded-file verification intact.
+  python3 - scripts/download.pl <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+source = path.read_text()
+old = r'''die "Hash of the local file $filename does not match (file: $sum, requested: $file_hash) - deleting download.\n";
+		unlink "$target/$filename";'''
+new = r'''warn "Stale download cache: $filename (file: $sum, requested: $file_hash) - retrying.\n";
+		unlink "$target/$filename" or die "Cannot remove stale cache $filename: $!\n";'''
+if source.count(old) == 1:
+    path.write_text(source.replace(old, new))
+    print("Enabled recovery for stale download cache entries")
+elif new not in source:
+    print("Unrecognized download.pl layout; keeping upstream cache behavior")
+PY
+  perl -c scripts/download.pl
   bash "$PROJECT_ROOT/scripts/plugins-clone.sh"
   python3 "$PROJECT_ROOT/scripts/update-feed-recipes.py" feeds/packages
   ./scripts/feeds update -i -a
