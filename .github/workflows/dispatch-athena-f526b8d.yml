@@ -1,0 +1,15 @@
+name: Dispatch requested Athena build
+on:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/dispatch-athena-f526b8d.yml']
+permissions:
+  actions: write
+jobs:
+  dispatch:
+    if: github.event.before == 'f526b8d4b4589400c67d89674ed70f637ae23c7e' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref master -f flavor=all
