@@ -95,8 +95,8 @@ def flavor_requirements(flavor):
                 "CONFIG_PACKAGE_vmlinux-btf-builtin": "n",
                 "CONFIG_PACKAGE_kmod-nft-queue": "y", "CONFIG_PACKAGE_kmod-nfnetlink-queue": "y"}
     if flavor == "immortalwrt":
-        return {"CONFIG_PACKAGE_vmlinux-btf": "n",
-                "CONFIG_PACKAGE_vmlinux-btf-builtin": "y",
+        return {"CONFIG_PACKAGE_vmlinux-btf": "y",
+                "CONFIG_PACKAGE_vmlinux-btf-builtin": "n",
                 "CONFIG_PACKAGE_kmod-nft-queue": "y", "CONFIG_PACKAGE_kmod-nfnetlink-queue": "y",
                 "CONFIG_TESTING_KERNEL": "y", "CONFIG_NSS_FIRMWARE_VERSION_12_5": "y",
                 "CONFIG_ATH11K_MEM_PROFILE_512M": "y",
@@ -289,7 +289,7 @@ def artifacts(source, output, flavor):
     installed = {line.split()[0] for path in manifests for line in path.read_text().splitlines() if line.strip()}
     if installed & EXCLUDED_PACKAGES:
         raise ValueError(f"Excluded packages installed: {sorted(installed & EXCLUDED_PACKAGES)}")
-    required = REQUIRED_PACKAGES
+    required = REQUIRED_PACKAGES | {"vmlinux-btf"}
     if not required <= installed:
         raise ValueError(f"Required runtime packages missing: {sorted(required - installed)}")
     missing = [key.removeprefix("CONFIG_PACKAGE_") for key, value in values.items()
