@@ -85,6 +85,25 @@ def update(feed):
             recipe = replace_one(recipe, extra, " " + schemas + " " + match[1].lstrip())
         changes[cli] = recipe
 
+    # containerd 2.4.3 embeds non-Go files from NRI and urfave in its binaries.
+    runtime = "utils/containerd"
+    recipe = changes.get(runtime, read(runtime))
+    if "PKG_VERSION:=2.4.3" in recipe.splitlines():
+        assets = (
+            "vendor/github.com/containerd/nri/pkg/version/info",
+            "vendor/github.com/urfave/cli/v3/autocomplete",
+            "vendor/github.com/urfave/cli-docs/v3/markdown.md.gotmpl",
+        )
+        extra = r"^GO_PKG_INSTALL_EXTRA[ \t]*:?=(.*)$"
+        match = re.search(extra, recipe, re.M)
+        if not match:
+            raise ValueError("Missing containerd GO_PKG_INSTALL_EXTRA")
+        existing = recipe.replace("\\\n", " ").split()
+        missing = [path for path in assets if path not in existing]
+        if missing:
+            prefix = "\\\n\t" + " \\\n\t".join(missing) + " "
+            changes[runtime] = replace_one(recipe, extra, prefix + match[1].lstrip())
+
     geo = "net/v2ray-geodata"
     text = read(geo)
     for key in ("geoip", "geosite"):
